@@ -65,5 +65,81 @@ def lawyer_detail(lawyer_id):
     return jsonify({"error": "Lawyer not found"}), 404
 
 
+import re
+from datetime import date
+
+APPOINTMENTS = []
+TIME_SLOTS = ["10:00 AM", "11:00 AM", "12:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"]
+
+
+@app.route("/api/appointments", methods=["POST"])
+def create_appointment():
+    data = request.get_json(silent=True) or {}
+    errors = {}
+
+    lawyer = next((lw for lw in LAWYERS if lw["id"] == data.get("lawyer_id")), None)
+    if lawyer is None:
+        errors["lawyer_id"] = "Please choose a valid lawyer."
+    elif not lawyer["available"]:
+        errors["lawyer_id"] = "This lawyer is currently unavailable."
+
+    name = str(data.get("client_name", "")).strip()
+    if len(name) < 2:
+        errors["client_name"] = "Please enter your full name."
+
+    phone = re.sub(r"[\s-]", "", str(data.get("phone", "")))
+    if not re.fullmatch(r"(\+91)?[6-9]\d{9}", phone):
+        errors["phone"] = "Enter a valid 10-digit Indian mobile number."
+
+    email = str(data.get("email", "")).strip()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        errors["email"] = "Enter a valid email address."
+
+    try:
+        appt_date = date.fromisoformat(str(data.get("date", "")))
+        if appt_date < date.today():
+            errors["date"] = "Please choose today or a future date."
+    except ValueError:
+        errors["date"] = "Please choose a valid date."
+
+    slot = data.get("slot", "")
+    if slot not in TIME_SLOTS:
+        errors["slot"] = "Please choose a time slot."
+
+    issue = str(data.get("issue", "")).strip()
+    if len(issue) < 10:
+        errors["issue"] = "Please describe your issue in at least 10 characters."
+    elif len(issue) > 1000:
+        errors["issue"] = "Please keep the description under 1000 characters."
+
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    reference = f"NS-{len(APPOINTMENTS) + 1:04d}"
+    APPOINTMENTS.append({
+        "reference": reference,
+        "lawyer_id": lawyer["id"],
+        "client_name": name,
+        "phone": phone,
+        "email": email,
+        "date": appt_date.isoformat(),
+        "slot": slot,
+        "issue": issue,
+        "status": "Pending",
+    })
+    return jsonify({
+        "reference": reference,
+        "lawyer": lawyer["name"],
+        "date": appt_date.isoformat(),
+        "slot": slot,
+    }), 201
+
+
+# Temporary: lets you check bookings while developing. Will be admin-only later.
+@app.route("/api/appointments", methods=["GET"])
+def list_appointments():
+    return jsonify(APPOINTMENTS)
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5001)

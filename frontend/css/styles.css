@@ -187,3 +187,39 @@ a.card:hover { border-color: var(--navy); transform: translateY(-2px); transitio
   .lawyer-card { grid-template-columns: 56px 1fr; }
   .fee { grid-column: 1 / -1; text-align: left; }
 }
+
+/* ===== Lawyer profile + booking ===== */
+.profile-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: start; padding: 36px 0 64px; }
+.panel { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); margin-bottom: 20px; }
+.panel h2 { font-size: 1.2rem; margin-bottom: 12px; }
+.profile-top { display: flex; gap: 20px; align-items: center; }
+.profile-top .avatar { width: 88px; height: 88px; font-size: 1.8rem; flex-shrink: 0; }
+.profile-top h1 { font-size: 1.7rem; }
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+.stat-box { background: var(--bg); border-radius: 8px; padding: 14px; text-align: center; }
+.stat-box strong { display: block; font-family: "Noto Serif", Georgia, serif; font-size: 1.35rem; color: var(--navy); }
+.stat-box span { font-size: 0.8rem; color: var(--muted); }
+.detail-list { list-style: none; }
+.detail-list li { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 16px; }
+.detail-list li:last-child { border-bottom: none; }
+.detail-list span { color: var(--muted); }
+.note { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
+.booking { position: sticky; top: 90px; }
+.booking .field { margin-bottom: 14px; }
+.field textarea {
+  width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font-size: 0.95rem; font-family: inherit; min-height: 100px; resize: vertical;
+}
+.field .err { color: #b3261e; font-size: 0.8rem; margin-top: 4px; min-height: 1em; }
+.field .invalid { border-color: #b3261e; }
+.booking .btn { width: 100%; text-align: center; }
+.booking .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+.success-box { background: #e3f4e1; border: 1px solid #8cc98a; border-radius: var(--radius); padding: 22px; text-align: center; }
+.success-box h2 { color: #0b5d05; margin-bottom: 8px; }
+.success-box .ref { font-family: monospace; font-size: 1.3rem; font-weight: 700; margin: 10px 0; }
+.form-error { background: #fdecea; color: #8e2a1f; border: 1px solid #e6a39b; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 0.9rem; }
+@media (max-width: 900px) {
+  .profile-layout { grid-template-columns: 1fr; }
+  .booking { position: static; }
+  .stat-row { grid-template-columns: 1fr; }
+}
