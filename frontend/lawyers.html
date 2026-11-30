@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find a Lawyer | Nyaya Setu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="tricolor" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Nyaya Setu home">
+        <span class="brand-mark" aria-hidden="true">⚖</span>
+        <span>
+          <span class="brand-name">Nyaya Setu</span><br>
+          <span class="brand-tag">A Digital Bridge Between Clients and Lawyers</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="lawyers.html" aria-current="page"><strong>Find a Lawyer</strong></a>
+        <a href="index.html#how-it-works">How it Works</a>
+        <a href="index.html#areas">Legal Areas</a>
+        <a class="btn btn-outline" href="login.html">Login</a>
+        <a class="btn btn-primary" href="register.html">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-head">
+    <div class="container">
+      <h1>Find a Lawyer</h1>
+      <p>Filter by specialization, city, experience and consultation fee.</p>
+    </div>
+  </section>
+
+  <main id="main" class="container">
+    <div class="search-layout">
+      <form id="filter-form" class="filters" aria-label="Filter lawyers">
+        <h2>Filters</h2>
+        <div class="field">
+          <label for="specialization">Specialization</label>
+          <select id="specialization" name="specialization">
+            <option value="">All specializations</option>
+            <option>Criminal</option>
+            <option>Family and Divorce</option>
+            <option>Property and Land</option>
+            <option>Civil</option>
+            <option>Corporate and Business</option>
+            <option>Labour and Employment</option>
+            <option>Consumer Protection</option>
+            <option>Cybercrime and IT</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" name="city" type="text" placeholder="e.g. Mysuru">
+        </div>
+        <div class="field">
+          <label for="experience">Minimum experience</label>
+          <select id="experience" name="experience">
+            <option value="">Any</option>
+            <option value="3">3+ years</option>
+            <option value="5">5+ years</option>
+            <option value="10">10+ years</option>
+            <option value="15">15+ years</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="max_fee">Maximum fee (₹)</label>
+          <select id="max_fee" name="max_fee">
+            <option value="">Any</option>
+            <option value="500">Up to ₹500</option>
+            <option value="1000">Up to ₹1,000</option>
+            <option value="1500">Up to ₹1,500</option>
+            <option value="2000">Up to ₹2,000</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <select id="sort" name="sort">
+            <option value="">Default</option>
+            <option value="experience">Most experienced</option>
+            <option value="fee_low">Lowest fee</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Apply filters</button>
+        <button class="btn btn-outline" type="button" id="reset-btn" style="margin-top:8px;">Reset</button>
+      </form>
+
+      <section aria-live="polite">
+        <div class="results-bar"><span id="count">Loading…</span></div>
+        <div id="results"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border:none; margin:0; padding:0;">
+        Nyaya Setu provides general legal information and does not constitute legal advice. © 2026 Nyaya Setu.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/lawyers.js"></script>
+</body>
+</html>

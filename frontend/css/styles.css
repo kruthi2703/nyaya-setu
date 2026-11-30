@@ -145,3 +145,45 @@ a.card:hover { border-color: var(--navy); transform: translateY(-2px); transitio
   .grid-4, .steps { grid-template-columns: 1fr; }
   .nav { gap: 12px; }
 }
+
+/* ===== Find a Lawyer page ===== */
+.page-head { background: var(--navy); color: #fff; padding: 36px 0; }
+.page-head h1 { color: #fff; font-size: 1.9rem; }
+.page-head p { color: #c9d5ee; margin-top: 4px; }
+.search-layout { display: grid; grid-template-columns: 290px 1fr; gap: 28px; align-items: start; padding: 36px 0 64px; }
+.filters {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow); position: sticky; top: 90px;
+}
+.filters h2 { font-size: 1.1rem; margin-bottom: 14px; }
+.filters .field { margin-bottom: 14px; }
+.filters .btn { width: 100%; text-align: center; margin-top: 4px; }
+.results-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; color: var(--muted); font-size: 0.95rem; }
+.lawyer-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: center;
+}
+.avatar {
+  width: 64px; height: 64px; border-radius: 50%; background: #eaf0fb; color: var(--navy);
+  display: grid; place-items: center; font-family: "Noto Serif", Georgia, serif; font-weight: 700; font-size: 1.3rem;
+}
+.lawyer-card h3 { font-size: 1.1rem; margin-bottom: 2px; }
+.lawyer-meta { color: var(--muted); font-size: 0.9rem; }
+.tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.tag { font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #eaf0fb; color: var(--navy); }
+.tag.ok { background: #e3f4e1; color: #0b5d05; }
+.tag.warn { background: #fff1de; color: #8a4b00; }
+.tag.off { background: #eceff3; color: #566274; }
+.fee { text-align: right; }
+.fee strong { display: block; font-size: 1.3rem; color: var(--navy); font-family: "Noto Serif", Georgia, serif; }
+.fee span { font-size: 0.8rem; color: var(--muted); }
+.fee .btn { margin-top: 8px; padding: 8px 16px; }
+.empty, .error-box { background: var(--white); border: 1px dashed var(--border); border-radius: var(--radius); padding: 36px; text-align: center; color: var(--muted); }
+.error-box { border-color: #c0392b; color: #8e2a1f; }
+@media (max-width: 900px) {
+  .search-layout { grid-template-columns: 1fr; }
+  .filters { position: static; }
+  .lawyer-card { grid-template-columns: 56px 1fr; }
+  .fee { grid-column: 1 / -1; text-align: left; }
+}
