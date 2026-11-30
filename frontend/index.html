@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nyaya Setu | Find a Lawyer Online</title>
+  <meta name="description" content="Nyaya Setu connects citizens with verified lawyers by specialization, location and availability.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="tricolor" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Nyaya Setu home">
+        <span class="brand-mark" aria-hidden="true">⚖</span>
+        <span>
+          <span class="brand-name">Nyaya Setu</span><br>
+          <span class="brand-tag">A Digital Bridge Between Clients and Lawyers</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="lawyers.html">Find a Lawyer</a>
+        <a href="#how-it-works">How it Works</a>
+        <a href="#areas">Legal Areas</a>
+        <a class="btn btn-outline" href="login.html">Login</a>
+        <a class="btn btn-primary" href="register.html">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <h1>Find the right lawyer, without the guesswork.</h1>
+        <p class="lead">Describe your legal issue, compare verified lawyers by specialization, experience and fees, and book a consultation, all in one place.</p>
+
+        <form class="search-card" action="lawyers.html" method="get" aria-label="Search for a lawyer">
+          <div class="field">
+            <label for="spec">Type of legal issue</label>
+            <select id="spec" name="specialization">
+              <option value="">All specializations</option>
+              <option>Criminal</option>
+              <option>Family and Divorce</option>
+              <option>Property and Land</option>
+              <option>Civil</option>
+              <option>Corporate and Business</option>
+              <option>Labour and Employment</option>
+              <option>Consumer Protection</option>
+              <option>Cybercrime and IT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" placeholder="e.g. Mysuru">
+          </div>
+          <button class="btn btn-accent" type="submit">Search Lawyers</button>
+        </form>
+        <p class="hero-note">Nyaya Setu provides general legal information, not legal advice.</p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="container band-inner" style="padding-block: 28px;">
+        <div>
+          <div class="stat">50 lakh+</div>
+          <p style="color: var(--muted); max-width: 420px;">people have already received advice through India's Tele-Law programme (PIB, 2023). The demand for accessible legal help is real.</p>
+        </div>
+        <div class="badges" aria-label="Sustainable Development Goals supported">
+          <span class="badge">SDG 16.3 · Access to Justice</span>
+          <span class="badge">SDG 16.6 · Transparent Institutions</span>
+          <span class="badge">SDG 10.2 · Inclusion</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="areas">
+      <div class="container">
+        <h2 class="section-title">Browse by legal area</h2>
+        <p class="section-sub">Choose the area closest to your problem and see lawyers who handle it.</p>
+        <div class="grid-4">
+          <a class="card" href="lawyers.html?specialization=Criminal"><div class="icon">🛡️</div><h3>Criminal</h3><p>FIRs, bail, defence and court proceedings.</p></a>
+          <a class="card" href="lawyers.html?specialization=Family and Divorce"><div class="icon">👪</div><h3>Family and Divorce</h3><p>Marriage, custody, maintenance and succession.</p></a>
+          <a class="card" href="lawyers.html?specialization=Property and Land"><div class="icon">🏠</div><h3>Property and Land</h3><p>Titles, disputes, registration and tenancy.</p></a>
+          <a class="card" href="lawyers.html?specialization=Civil"><div class="icon">📜</div><h3>Civil</h3><p>Contracts, recovery suits and civil disputes.</p></a>
+          <a class="card" href="lawyers.html?specialization=Corporate and Business"><div class="icon">🏢</div><h3>Corporate and Business</h3><p>Company law, compliance and agreements.</p></a>
+          <a class="card" href="lawyers.html?specialization=Labour and Employment"><div class="icon">👷</div><h3>Labour and Employment</h3><p>Wages, termination and workplace rights.</p></a>
+          <a class="card" href="lawyers.html?specialization=Consumer Protection"><div class="icon">🛒</div><h3>Consumer Protection</h3><p>Defective goods, services and refunds.</p></a>
+          <a class="card" href="lawyers.html?specialization=Cybercrime and IT"><div class="icon">💻</div><h3>Cybercrime and IT</h3><p>Online fraud, data misuse and IT law.</p></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works" style="background: var(--white); border-block: 1px solid var(--border);">
+      <div class="container">
+        <h2 class="section-title">How Nyaya Setu works</h2>
+        <p class="section-sub">Four simple steps from problem to consultation.</p>
+        <div class="steps">
+          <div class="step"><h3>Register</h3><p>Create a free account as a client or as a lawyer.</p></div>
+          <div class="step"><h3>Describe your issue</h3><p>Tell us your problem in simple words.</p></div>
+          <div class="step"><h3>Compare lawyers</h3><p>Filter by specialization, location, experience and fees.</p></div>
+          <div class="step"><h3>Book a consultation</h3><p>Send a request or book an appointment directly.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Why people trust Nyaya Setu</h2>
+        <p class="section-sub">Built for clarity, transparency and easy access.</p>
+        <div class="grid-3">
+          <div class="card"><div class="icon">✅</div><h3>Verified profiles</h3><p>Every lawyer's credentials are checked by an administrator before the profile goes live.</p></div>
+          <div class="card"><div class="icon">💰</div><h3>Transparent fees</h3><p>See consultation charges, experience and availability up front, with no surprises.</p></div>
+          <div class="card"><div class="icon">🌐</div><h3>Made for everyone</h3><p>Simple language and planned support for Kannada, Hindi, Tamil and Telugu.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>Nyaya Setu</h3>
+          <p>A web platform linking clients and lawyers. Nyaya means justice; Setu means bridge.</p>
+          <p style="margin-top:10px;">Disclaimer: Nyaya Setu provides general legal information and does not constitute legal advice.</p>
+        </div>
+        <div>
+          <h3>Quick links</h3>
+          <p><a href="lawyers.html">Find a Lawyer</a></p>
+          <p><a href="register.html">Register</a></p>
+          <p><a href="login.html">Login</a></p>
+        </div>
+        <div>
+          <h3>Project</h3>
+          <p>Societal Project (1BSOP308)</p>
+          <p>Dept. of CSE, BMSIT&amp;M · 2026-27</p>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 Nyaya Setu. All rights reserved.</div>
+    </div>
+  </footer>
+</body>
+</html>

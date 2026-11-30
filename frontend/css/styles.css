@@ -1,0 +1,147 @@
+/* ===== Nyaya Setu design system ===== */
+:root {
+  --navy: #0b2a5b;
+  --navy-dark: #071d41;
+  --saffron: #ff9933;
+  --green: #138808;
+  --bg: #f4f6fa;
+  --white: #ffffff;
+  --text: #1b2430;
+  --muted: #566274;
+  --border: #d8dfea;
+  --radius: 10px;
+  --shadow: 0 2px 10px rgba(11, 42, 91, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+}
+h1, h2, h3 { font-family: "Noto Serif", Georgia, serif; color: var(--navy); line-height: 1.25; }
+a { color: var(--navy); }
+img { max-width: 100%; }
+.container { width: min(1140px, 92%); margin-inline: auto; }
+.section { padding: 64px 0; }
+.section-title { font-size: 1.9rem; margin-bottom: 8px; }
+.section-sub { color: var(--muted); margin-bottom: 36px; max-width: 640px; }
+
+/* accessibility */
+.skip-link {
+  position: absolute; left: -999px; top: 8px;
+  background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 6px; z-index: 100;
+}
+.skip-link:focus { left: 8px; }
+:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+/* tricolour strip */
+.tricolor {
+  height: 6px;
+  background: linear-gradient(90deg, var(--saffron) 33.3%, #ffffff 33.3% 66.6%, var(--green) 66.6%);
+  border-bottom: 1px solid var(--border);
+}
+
+/* header */
+.site-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50;
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand-mark {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--navy); color: #fff;
+  display: grid; place-items: center; font-size: 1.4rem;
+}
+.brand-name { font-family: "Noto Serif", Georgia, serif; font-weight: 700; font-size: 1.3rem; color: var(--navy); line-height: 1.1; }
+.brand-tag { font-size: 0.74rem; color: var(--muted); }
+.nav { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.nav a { text-decoration: none; color: var(--text); font-weight: 500; font-size: 0.95rem; }
+.nav a:hover { color: var(--navy); text-decoration: underline; }
+
+/* buttons */
+.btn {
+  display: inline-block; padding: 11px 22px; border-radius: 8px;
+  font-weight: 600; font-size: 0.95rem; text-decoration: none; cursor: pointer;
+  border: 2px solid transparent; font-family: inherit;
+}
+.btn-primary { background: var(--navy); color: #fff !important; }
+.btn-primary:hover { background: var(--navy-dark); }
+.btn-accent { background: var(--saffron); color: #1b1200 !important; }
+.btn-accent:hover { background: #e6851f; }
+.btn-outline { border-color: var(--navy); color: var(--navy) !important; background: transparent; }
+.btn-outline:hover { background: var(--navy); color: #fff !important; }
+
+/* hero */
+.hero {
+  background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+  color: #fff; padding: 72px 0 84px;
+}
+.hero h1 { color: #fff; font-size: clamp(2rem, 4.5vw, 3.1rem); max-width: 760px; }
+.hero p.lead { margin: 16px 0 32px; font-size: 1.1rem; max-width: 620px; color: #dbe4f5; }
+.search-card {
+  background: var(--white); border-radius: var(--radius); padding: 22px;
+  display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 14px; align-items: end;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25); max-width: 860px;
+}
+.field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+.field select, .field input {
+  width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+  border-radius: 8px; font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--text);
+}
+.hero-note { margin-top: 14px; font-size: 0.85rem; color: #b9c7e4; }
+
+/* cards */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.card {
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow); text-decoration: none; color: inherit; display: block;
+}
+a.card:hover { border-color: var(--navy); transform: translateY(-2px); transition: 0.15s; }
+.card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+.card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+.card p { color: var(--muted); font-size: 0.9rem; }
+
+/* steps */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
+.step { background: var(--white); border-top: 4px solid var(--saffron); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+.step::before {
+  counter-increment: step; content: counter(step);
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--navy); color: #fff; font-weight: 700; margin-bottom: 10px;
+}
+.step h3 { font-size: 1.02rem; margin-bottom: 4px; }
+.step p { color: var(--muted); font-size: 0.9rem; }
+
+/* info band */
+.band { background: var(--white); border-block: 1px solid var(--border); }
+.band-inner { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.stat { font-family: "Noto Serif", Georgia, serif; font-size: 2.4rem; color: var(--navy); font-weight: 700; }
+.badges { display: flex; gap: 10px; flex-wrap: wrap; }
+.badge {
+  background: #eaf0fb; color: var(--navy); border: 1px solid var(--border);
+  padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+}
+
+/* footer */
+.site-footer { background: var(--navy-dark); color: #c9d5ee; padding: 44px 0 24px; font-size: 0.92rem; }
+.site-footer h3 { color: #fff; font-size: 1rem; margin-bottom: 10px; }
+.site-footer a { color: #c9d5ee; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 30px; }
+.footer-bottom { border-top: 1px solid #1d3a72; margin-top: 28px; padding-top: 16px; font-size: 0.82rem; }
+
+/* responsive */
+@media (max-width: 900px) {
+  .grid-4, .steps { grid-template-columns: repeat(2, 1fr); }
+  .grid-3, .footer-grid { grid-template-columns: 1fr; }
+  .search-card { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .grid-4, .steps { grid-template-columns: 1fr; }
+  .nav { gap: 12px; }
+}
