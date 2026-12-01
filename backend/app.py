@@ -22,8 +22,10 @@ if IS_LIVE and not SECRET_KEY:
     raise RuntimeError("Set the SECRET_KEY environment variable before running the live site.")
 app.config["SECRET_KEY"] = SECRET_KEY or "dev-only-change-me-before-deploying"
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
-if DATABASE_URL.startswith("postgres://"):  # older style that SQLAlchemy does not accept
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+for prefix in ("postgres://", "postgresql://"):
+    if DATABASE_URL.startswith(prefix):  # use the psycopg2 driver we install in requirements.txt
+        DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len(prefix):]
+        break
 app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL or "sqlite:///" + os.path.join(BASE_DIR, "nyayasetu.db")
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
