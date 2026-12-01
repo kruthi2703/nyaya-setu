@@ -34,6 +34,13 @@ const Auth = (() => {
 
     nav.querySelectorAll('a[href="login.html"], a[href="register.html"]').forEach((a) => a.remove());
 
+    if (user.role === "client") {
+      const mine = document.createElement("a");
+      mine.href = "my-appointments.html";
+      mine.textContent = "My Appointments";
+      nav.appendChild(mine);
+    }
+
     const hello = document.createElement("span");
     hello.className = "nav-user";
     hello.textContent = `Hello, ${user.full_name.split(" ")[0]}`;

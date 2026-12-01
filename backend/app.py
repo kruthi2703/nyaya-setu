@@ -1,12 +1,15 @@
-from flask import Flask, jsonify, request
+import os
+from datetime import date
+
+from flask import Flask, g, jsonify, request
 from flask_cors import CORS
+
+from auth import auth_bp, login_required
+from extensions import db
+from models import Appointment, LawyerProfile
 
 app = Flask(__name__)
 CORS(app)
-
-import os
-from extensions import db
-from auth import auth_bp
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 # Set SECRET_KEY as an environment variable when you deploy. This default is for local development only.
@@ -19,22 +22,44 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
 app.register_blueprint(auth_bp)
 
+TIME_SLOTS = ["10:00 AM", "11:00 AM", "12:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"]
+ACTIVE = ("Pending", "Confirmed")  # statuses that occupy a time slot
+
+SAMPLE_LAWYERS = [
+    {"name": "Adv. Meera Rao", "specialization": "Family and Divorce", "city": "Mysuru", "experience": 12, "fee": 800, "languages": ["Kannada", "English"], "verified": True, "available": True},
+    {"name": "Adv. Suresh Gowda", "specialization": "Property and Land", "city": "Bengaluru", "experience": 8, "fee": 600, "languages": ["Kannada", "English", "Hindi"], "verified": True, "available": True},
+    {"name": "Adv. Anita Shetty", "specialization": "Consumer Protection", "city": "Mangaluru", "experience": 5, "fee": 500, "languages": ["Kannada", "Tulu", "English"], "verified": True, "available": False},
+    {"name": "Adv. Rajesh Kumar", "specialization": "Criminal", "city": "Bengaluru", "experience": 15, "fee": 1500, "languages": ["Hindi", "English", "Kannada"], "verified": True, "available": True},
+    {"name": "Adv. Lakshmi Narayan", "specialization": "Civil", "city": "Mysuru", "experience": 10, "fee": 700, "languages": ["Kannada", "Tamil"], "verified": True, "available": True},
+    {"name": "Adv. Farhan Sheikh", "specialization": "Corporate and Business", "city": "Bengaluru", "experience": 9, "fee": 1800, "languages": ["English", "Hindi", "Urdu"], "verified": True, "available": True},
+    {"name": "Adv. Divya Prakash", "specialization": "Labour and Employment", "city": "Hubballi", "experience": 6, "fee": 450, "languages": ["Kannada", "English"], "verified": False, "available": True},
+    {"name": "Adv. Karthik Reddy", "specialization": "Cybercrime and IT", "city": "Hyderabad", "experience": 7, "fee": 1200, "languages": ["Telugu", "English"], "verified": True, "available": True},
+    {"name": "Adv. Savitha Hegde", "specialization": "Family and Divorce", "city": "Mangaluru", "experience": 3, "fee": 400, "languages": ["Kannada", "Tulu"], "verified": False, "available": True},
+    {"name": "Adv. Mohan Das", "specialization": "Property and Land", "city": "Mysuru", "experience": 20, "fee": 2000, "languages": ["Kannada", "English"], "verified": True, "available": False},
+]
+
+
+def seed_lawyers():
+    """Fill the lawyers table with sample data the first time only."""
+    if LawyerProfile.query.count() > 0:
+        return
+    for lw in SAMPLE_LAWYERS:
+        db.session.add(LawyerProfile(
+            name=lw["name"],
+            specialization=lw["specialization"],
+            city=lw["city"],
+            experience=lw["experience"],
+            fee=lw["fee"],
+            languages=", ".join(lw["languages"]),
+            verified=lw["verified"],
+            available=lw["available"],
+        ))
+    db.session.commit()
+
+
 with app.app_context():
     db.create_all()
-
-# Sample data for now. In a later step this moves into MySQL.
-LAWYERS = [
-    {"id": 1, "name": "Adv. Meera Rao", "specialization": "Family and Divorce", "city": "Mysuru", "experience": 12, "fee": 800, "languages": ["Kannada", "English"], "verified": True, "available": True},
-    {"id": 2, "name": "Adv. Suresh Gowda", "specialization": "Property and Land", "city": "Bengaluru", "experience": 8, "fee": 600, "languages": ["Kannada", "English", "Hindi"], "verified": True, "available": True},
-    {"id": 3, "name": "Adv. Anita Shetty", "specialization": "Consumer Protection", "city": "Mangaluru", "experience": 5, "fee": 500, "languages": ["Kannada", "Tulu", "English"], "verified": True, "available": False},
-    {"id": 4, "name": "Adv. Rajesh Kumar", "specialization": "Criminal", "city": "Bengaluru", "experience": 15, "fee": 1500, "languages": ["Hindi", "English", "Kannada"], "verified": True, "available": True},
-    {"id": 5, "name": "Adv. Lakshmi Narayan", "specialization": "Civil", "city": "Mysuru", "experience": 10, "fee": 700, "languages": ["Kannada", "Tamil"], "verified": True, "available": True},
-    {"id": 6, "name": "Adv. Farhan Sheikh", "specialization": "Corporate and Business", "city": "Bengaluru", "experience": 9, "fee": 1800, "languages": ["English", "Hindi", "Urdu"], "verified": True, "available": True},
-    {"id": 7, "name": "Adv. Divya Prakash", "specialization": "Labour and Employment", "city": "Hubballi", "experience": 6, "fee": 450, "languages": ["Kannada", "English"], "verified": False, "available": True},
-    {"id": 8, "name": "Adv. Karthik Reddy", "specialization": "Cybercrime and IT", "city": "Hyderabad", "experience": 7, "fee": 1200, "languages": ["Telugu", "English"], "verified": True, "available": True},
-    {"id": 9, "name": "Adv. Savitha Hegde", "specialization": "Family and Divorce", "city": "Mangaluru", "experience": 3, "fee": 400, "languages": ["Kannada", "Tulu"], "verified": False, "available": True},
-    {"id": 10, "name": "Adv. Mohan Das", "specialization": "Property and Land", "city": "Mysuru", "experience": 20, "fee": 2000, "languages": ["Kannada", "English"], "verified": True, "available": False},
-]
+    seed_lawyers()
 
 
 @app.route("/")
@@ -55,64 +80,63 @@ def lawyers():
     max_fee = request.args.get("max_fee", type=int)
     sort = request.args.get("sort", "")
 
-    results = []
-    for lw in LAWYERS:
-        if spec and lw["specialization"].lower() != spec:
-            continue
-        if city and city not in lw["city"].lower():
-            continue
-        if lw["experience"] < min_exp:
-            continue
-        if max_fee is not None and lw["fee"] > max_fee:
-            continue
-        results.append(lw)
+    query = LawyerProfile.query
+    if spec:
+        query = query.filter(db.func.lower(LawyerProfile.specialization) == spec)
+    if city:
+        query = query.filter(db.func.lower(LawyerProfile.city).contains(city, autoescape=True))
+    if min_exp:
+        query = query.filter(LawyerProfile.experience >= min_exp)
+    if max_fee is not None:
+        query = query.filter(LawyerProfile.fee <= max_fee)
 
     if sort == "experience":
-        results.sort(key=lambda x: x["experience"], reverse=True)
+        query = query.order_by(LawyerProfile.experience.desc())
     elif sort == "fee_low":
-        results.sort(key=lambda x: x["fee"])
+        query = query.order_by(LawyerProfile.fee.asc())
+    else:
+        query = query.order_by(LawyerProfile.id.asc())
 
-    return jsonify(results)
+    return jsonify([lw.to_dict() for lw in query.all()])
 
 
 @app.route("/api/lawyers/<int:lawyer_id>")
 def lawyer_detail(lawyer_id):
-    for lw in LAWYERS:
-        if lw["id"] == lawyer_id:
-            return jsonify(lw)
-    return jsonify({"error": "Lawyer not found"}), 404
+    lawyer = db.session.get(LawyerProfile, lawyer_id)
+    if lawyer is None:
+        return jsonify({"error": "Lawyer not found"}), 404
+    return jsonify(lawyer.to_dict())
 
 
-import re
-from datetime import date
-
-APPOINTMENTS = []
-TIME_SLOTS = ["10:00 AM", "11:00 AM", "12:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"]
+@app.route("/api/lawyers/<int:lawyer_id>/booked")
+def booked_slots(lawyer_id):
+    """Time slots already taken for one lawyer on one day."""
+    try:
+        day = date.fromisoformat(request.args.get("date", ""))
+    except ValueError:
+        return jsonify({"error": "Invalid date."}), 400
+    rows = Appointment.query.filter(
+        Appointment.lawyer_id == lawyer_id,
+        Appointment.date == day,
+        Appointment.status.in_(ACTIVE),
+    ).all()
+    return jsonify({"booked": [r.slot for r in rows]})
 
 
 @app.route("/api/appointments", methods=["POST"])
+@login_required(roles=["client"])
 def create_appointment():
     data = request.get_json(silent=True) or {}
     errors = {}
 
-    lawyer = next((lw for lw in LAWYERS if lw["id"] == data.get("lawyer_id")), None)
+    lawyer_id = data.get("lawyer_id")
+    lawyer = db.session.get(LawyerProfile, lawyer_id) if isinstance(lawyer_id, int) else None
     if lawyer is None:
         errors["lawyer_id"] = "Please choose a valid lawyer."
-    elif not lawyer["available"]:
+    elif not lawyer.available:
         errors["lawyer_id"] = "This lawyer is currently unavailable."
 
-    name = str(data.get("client_name", "")).strip()
-    if len(name) < 2:
-        errors["client_name"] = "Please enter your full name."
-
-    phone = re.sub(r"[\s-]", "", str(data.get("phone", "")))
-    if not re.fullmatch(r"(\+91)?[6-9]\d{9}", phone):
-        errors["phone"] = "Enter a valid 10-digit Indian mobile number."
-
-    email = str(data.get("email", "")).strip()
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
-        errors["email"] = "Enter a valid email address."
-
+    appt_date = None
     try:
         appt_date = date.fromisoformat(str(data.get("date", "")))
         if appt_date < date.today():
@@ -130,33 +154,62 @@ def create_appointment():
     elif len(issue) > 1000:
         errors["issue"] = "Please keep the description under 1000 characters."
 
+    if not errors:
+        taken = Appointment.query.filter(
+            Appointment.lawyer_id == lawyer.id,
+            Appointment.date == appt_date,
+            Appointment.slot == slot,
+            Appointment.status.in_(ACTIVE),
+        ).first()
+        if taken:
+            errors["slot"] = "That time slot is already booked. Please choose another."
+
     if errors:
         return jsonify({"errors": errors}), 400
 
-    reference = f"NS-{len(APPOINTMENTS) + 1:04d}"
-    APPOINTMENTS.append({
-        "reference": reference,
-        "lawyer_id": lawyer["id"],
-        "client_name": name,
-        "phone": phone,
-        "email": email,
-        "date": appt_date.isoformat(),
-        "slot": slot,
-        "issue": issue,
-        "status": "Pending",
-    })
+    appt = Appointment(
+        lawyer_id=lawyer.id,
+        client_id=g.current_user.id,
+        date=appt_date,
+        slot=slot,
+        issue=issue,
+    )
+    db.session.add(appt)
+    db.session.flush()  # gives the new row its id
+    appt.reference = f"NS-{appt.id:04d}"
+    db.session.commit()
+
     return jsonify({
-        "reference": reference,
-        "lawyer": lawyer["name"],
-        "date": appt_date.isoformat(),
-        "slot": slot,
+        "reference": appt.reference,
+        "lawyer": lawyer.name,
+        "date": appt.date.isoformat(),
+        "slot": appt.slot,
     }), 201
 
 
-# Temporary: lets you check bookings while developing. Will be admin-only later.
-@app.route("/api/appointments", methods=["GET"])
-def list_appointments():
-    return jsonify(APPOINTMENTS)
+@app.route("/api/appointments/mine")
+@login_required(roles=["client"])
+def my_appointments():
+    rows = (
+        Appointment.query.filter_by(client_id=g.current_user.id)
+        .order_by(Appointment.date.desc(), Appointment.id.desc())
+        .all()
+    )
+    return jsonify([r.to_dict() for r in rows])
+
+
+@app.route("/api/appointments/<int:appt_id>/cancel", methods=["POST"])
+@login_required(roles=["client"])
+def cancel_appointment(appt_id):
+    appt = db.session.get(Appointment, appt_id)
+    # Same answer whether it doesn't exist or belongs to someone else.
+    if appt is None or appt.client_id != g.current_user.id:
+        return jsonify({"error": "Appointment not found."}), 404
+    if appt.status not in ACTIVE:
+        return jsonify({"error": "This appointment can no longer be cancelled."}), 400
+    appt.status = "Cancelled"
+    db.session.commit()
+    return jsonify(appt.to_dict())
 
 
 if __name__ == "__main__":

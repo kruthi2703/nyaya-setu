@@ -241,3 +241,17 @@ a.card:hover { border-color: var(--navy); transform: translateY(-2px); transitio
 .role-toggle label { display: block; padding: 4px 0; cursor: pointer; font-size: 0.95rem; }
 .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 .nav-user { font-size: 0.92rem; color: var(--navy); font-weight: 600; }
+
+/* ===== My Appointments ===== */
+.appt-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.appt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.appt-head h3 { font-size: 1.1rem; }
+.appt-body { margin-top: 10px; font-size: 0.95rem; }
+.appt-body p { margin-bottom: 4px; }
+.appt-ref { font-family: monospace; color: var(--muted); font-size: 0.85rem; }
+.appt-actions { margin-top: 12px; }
+.btn-danger { border-color: #b3261e; color: #b3261e !important; background: transparent; padding: 8px 16px; }
+.btn-danger:hover { background: #b3261e; color: #fff !important; }
+.page-pad { padding: 36px 0 64px; }
+.notice { background: #eaf0fb; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; font-size: 0.92rem; }
+.notice .btn { margin-top: 10px; margin-right: 8px; }

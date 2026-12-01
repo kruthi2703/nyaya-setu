@@ -82,28 +82,50 @@ function buildProfilePanel(lw) {
   return left;
 }
 
+function linkButton(text, href, className) {
+  const a = el("a", className, text);
+  a.href = href;
+  return a;
+}
+
 function buildBooking(lw) {
   const panel = el("aside", "panel booking");
   panel.appendChild(el("h2", "", "Book a consultation"));
 
   if (!lw.available) {
     panel.appendChild(el("p", "lawyer-meta", "This lawyer is currently unavailable for new consultations. Please choose another lawyer."));
-    const back = el("a", "btn btn-primary", "Find another lawyer");
-    back.href = `lawyers.html?specialization=${encodeURIComponent(lw.specialization)}`;
+    const back = linkButton("Find another lawyer", `lawyers.html?specialization=${encodeURIComponent(lw.specialization)}`, "btn btn-primary");
     back.style.marginTop = "14px";
     panel.appendChild(back);
     return panel;
   }
 
+  const user = Auth.getUser();
+  const token = Auth.getToken();
+
+  if (!user || !token) {
+    const box = el("div", "notice");
+    box.appendChild(el("p", "", "Please log in or create a free client account to book a consultation."));
+    box.appendChild(linkButton("Login", "login.html", "btn btn-primary"));
+    box.appendChild(linkButton("Register", "register.html", "btn btn-outline"));
+    panel.appendChild(box);
+    return panel;
+  }
+
+  if (user.role !== "client") {
+    panel.appendChild(el("div", "notice", "Only client accounts can book consultations. You are logged in as a lawyer."));
+    return panel;
+  }
+
   const form = el("form");
   form.noValidate = true;
+  form.appendChild(el("p", "note", `Booking as ${user.full_name} (${user.email})`));
+  form.lastChild.style.marginBottom = "14px";
+
   const formError = el("div", "form-error");
   formError.hidden = true;
   form.appendChild(formError);
 
-  const name = el("input"); name.type = "text"; name.autocomplete = "name";
-  const phone = el("input"); phone.type = "tel"; phone.autocomplete = "tel"; phone.placeholder = "10-digit mobile number";
-  const email = el("input"); email.type = "email"; email.autocomplete = "email";
   const date = el("input"); date.type = "date";
   date.min = new Date().toISOString().split("T")[0];
   const slot = el("select");
@@ -112,9 +134,6 @@ function buildBooking(lw) {
   SLOTS.forEach((s) => { const o = el("option", "", s); o.value = s; slot.appendChild(o); });
   const issue = el("textarea"); issue.placeholder = "Briefly describe your legal issue"; issue.maxLength = 1000;
 
-  form.appendChild(field("Full name", "client_name", name));
-  form.appendChild(field("Mobile number", "phone", phone));
-  form.appendChild(field("Email", "email", email));
   form.appendChild(field("Preferred date", "date", date));
   form.appendChild(field("Preferred time", "slot", slot));
   form.appendChild(field("Your legal issue", "issue", issue));
@@ -124,6 +143,28 @@ function buildBooking(lw) {
   form.appendChild(submit);
   form.appendChild(el("p", "note", "The lawyer will confirm your request. Do not share sensitive documents here."));
 
+  async function refreshSlots() {
+    [...slot.options].forEach((o) => {
+      if (!o.value) return;
+      o.disabled = false;
+      o.textContent = o.value;
+    });
+    if (!date.value) return;
+    try {
+      const res = await fetch(`${API_BASE}/lawyers/${lw.id}/booked?date=${date.value}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      [...slot.options].forEach((o) => {
+        if (o.value && data.booked.includes(o.value)) {
+          o.disabled = true;
+          o.textContent = `${o.value} (booked)`;
+        }
+      });
+      if (slot.selectedOptions[0] && slot.selectedOptions[0].disabled) slot.value = "";
+    } catch (err) { /* slots simply stay selectable; the server still checks */ }
+  }
+  date.addEventListener("change", refreshSlots);
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     form.querySelectorAll(".err").forEach((n) => (n.textContent = ""));
@@ -132,20 +173,12 @@ function buildBooking(lw) {
     submit.disabled = true;
     submit.textContent = "Sending…";
 
-    const payload = {
-      lawyer_id: lw.id,
-      client_name: name.value,
-      phone: phone.value,
-      email: email.value,
-      date: date.value,
-      slot: slot.value,
-      issue: issue.value,
-    };
+    const payload = { lawyer_id: lw.id, date: date.value, slot: slot.value, issue: issue.value };
 
     try {
       const res = await fetch(`${API_BASE}/appointments`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -155,15 +188,21 @@ function buildBooking(lw) {
         box.appendChild(el("h2", "", "Request sent ✓"));
         box.appendChild(el("p", "", `Your request to ${data.lawyer} for ${data.date} at ${data.slot} has been received.`));
         box.appendChild(el("div", "ref", data.reference));
-        box.appendChild(el("p", "note", "Keep this reference number. The lawyer will confirm your appointment."));
+        box.appendChild(el("p", "note", "The lawyer will confirm your appointment."));
+        const mine = linkButton("View my appointments", "my-appointments.html", "btn btn-primary");
+        mine.style.marginTop = "12px";
+        box.appendChild(mine);
         panel.replaceChildren(box);
         return;
       }
 
-      if (data.errors) {
+      if (res.status === 401) {
+        formError.textContent = "Your session has expired. Please log in again.";
+        formError.hidden = false;
+      } else if (data.errors) {
         Object.entries(data.errors).forEach(([key, message]) => {
           const control = form.elements[key];
-          if (control) {
+          if (control && control.classList) {
             control.classList.add("invalid");
             control.parentElement.querySelector(".err").textContent = message;
           } else {
@@ -171,8 +210,10 @@ function buildBooking(lw) {
             formError.hidden = false;
           }
         });
+        refreshSlots();
       } else {
-        throw new Error("Unexpected response");
+        formError.textContent = data.error || "Something went wrong. Please try again.";
+        formError.hidden = false;
       }
     } catch (err) {
       formError.textContent = "Could not reach the server. Please try again.";
