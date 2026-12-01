@@ -41,6 +41,13 @@ const Auth = (() => {
       nav.appendChild(mine);
     }
 
+    if (user.role === "lawyer") {
+      const dash = document.createElement("a");
+      dash.href = "dashboard.html";
+      dash.textContent = "Dashboard";
+      nav.appendChild(dash);
+    }
+
     const hello = document.createElement("span");
     hello.className = "nav-user";
     hello.textContent = `Hello, ${user.full_name.split(" ")[0]}`;

@@ -255,3 +255,17 @@ a.card:hover { border-color: var(--navy); transform: translateY(-2px); transitio
 .page-pad { padding: 36px 0 64px; }
 .notice { background: #eaf0fb; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; font-size: 0.92rem; }
 .notice .btn { margin-top: 10px; margin-right: 8px; }
+
+/* ===== Lawyer dashboard ===== */
+.dash-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: start; }
+.dash-grid .panel { margin-bottom: 0; }
+.dash-grid .field { margin-bottom: 14px; }
+.check-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 0.95rem; cursor: pointer; }
+.check-row input { width: 18px; height: 18px; }
+.form-ok { background: #e3f4e1; color: #0b5d05; border: 1px solid #8cc98a; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 0.9rem; }
+.contact-box { background: var(--bg); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 0.9rem; }
+.appt-actions .btn { margin-right: 8px; }
+.dash-grid .btn[type="submit"] { width: 100%; text-align: center; }
+@media (max-width: 900px) {
+  .dash-grid { grid-template-columns: 1fr; }
+}

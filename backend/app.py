@@ -6,7 +6,7 @@ from flask_cors import CORS
 
 from auth import auth_bp, login_required
 from extensions import db
-from models import Appointment, LawyerProfile
+from models import Appointment, LawyerProfile, User
 
 app = Flask(__name__)
 CORS(app)
@@ -210,6 +210,143 @@ def cancel_appointment(appt_id):
     appt.status = "Cancelled"
     db.session.commit()
     return jsonify(appt.to_dict())
+
+
+SPECIALIZATIONS = [
+    "Criminal", "Family and Divorce", "Property and Land", "Civil",
+    "Corporate and Business", "Labour and Employment",
+    "Consumer Protection", "Cybercrime and IT",
+]
+
+
+def _to_int(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _my_profile():
+    return LawyerProfile.query.filter_by(user_id=g.current_user.id).first()
+
+
+@app.route("/api/lawyer/profile")
+@login_required(roles=["lawyer"])
+def get_my_profile():
+    profile = _my_profile()
+    return jsonify(profile.to_dict() if profile else None)
+
+
+@app.route("/api/lawyer/profile", methods=["PUT"])
+@login_required(roles=["lawyer"])
+def save_my_profile():
+    data = request.get_json(silent=True) or {}
+    errors = {}
+
+    name = str(data.get("name", "")).strip()
+    if not 2 <= len(name) <= 90:
+        errors["name"] = "Please enter your name (2 to 90 characters)."
+
+    specialization = data.get("specialization", "")
+    if specialization not in SPECIALIZATIONS:
+        errors["specialization"] = "Please choose your main practice area."
+
+    city = str(data.get("city", "")).strip()
+    if not 2 <= len(city) <= 60:
+        errors["city"] = "Please enter your city."
+
+    experience = _to_int(data.get("experience"))
+    if experience is None or not 0 <= experience <= 60:
+        errors["experience"] = "Enter your years of experience (0 to 60)."
+
+    fee = _to_int(data.get("fee"))
+    if fee is None or not 0 <= fee <= 100000:
+        errors["fee"] = "Enter your consultation fee in rupees (0 to 100000)."
+
+    languages = [x.strip() for x in str(data.get("languages", "")).split(",") if x.strip()]
+    if not languages or len(", ".join(languages)) > 200:
+        errors["languages"] = "Enter at least one language, separated by commas."
+
+    available = data.get("available", True) is True
+
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    if not name.lower().startswith("adv"):
+        name = "Adv. " + name
+
+    profile = _my_profile()
+    created = profile is None
+    if created:
+        # New profiles always start unverified. Only an admin can change that.
+        profile = LawyerProfile(user_id=g.current_user.id, verified=False)
+        db.session.add(profile)
+
+    profile.name = name
+    profile.specialization = specialization
+    profile.city = city
+    profile.experience = experience
+    profile.fee = fee
+    profile.languages = ", ".join(languages)
+    profile.available = available
+    db.session.commit()
+
+    return jsonify(profile.to_dict()), (201 if created else 200)
+
+
+@app.route("/api/lawyer/appointments")
+@login_required(roles=["lawyer"])
+def lawyer_appointments():
+    profile = _my_profile()
+    if profile is None:
+        return jsonify([])
+
+    rows = (
+        Appointment.query.filter_by(lawyer_id=profile.id)
+        .order_by(Appointment.date.asc(), Appointment.id.asc())
+        .all()
+    )
+    client_ids = {r.client_id for r in rows}
+    clients = {u.id: u for u in User.query.filter(User.id.in_(client_ids)).all()} if client_ids else {}
+
+    out = []
+    for r in rows:
+        client = clients.get(r.client_id)
+        item = {
+            "id": r.id,
+            "reference": r.reference,
+            "date": r.date.isoformat(),
+            "slot": r.slot,
+            "issue": r.issue,
+            "status": r.status,
+            "client_name": client.full_name if client else "Client",
+        }
+        # Contact details are shared only after the lawyer accepts.
+        if r.status == "Confirmed" and client:
+            item["client_phone"] = client.phone
+            item["client_email"] = client.email
+        out.append(item)
+    return jsonify(out)
+
+
+@app.route("/api/lawyer/appointments/<int:appt_id>/respond", methods=["POST"])
+@login_required(roles=["lawyer"])
+def respond_to_appointment(appt_id):
+    profile = _my_profile()
+    appt = db.session.get(Appointment, appt_id)
+    # Same answer whether it doesn't exist or belongs to another lawyer.
+    if profile is None or appt is None or appt.lawyer_id != profile.id:
+        return jsonify({"error": "Appointment not found."}), 404
+
+    action = (request.get_json(silent=True) or {}).get("action")
+    if action not in ("confirm", "decline"):
+        return jsonify({"error": "Invalid action."}), 400
+    if appt.status != "Pending":
+        return jsonify({"error": "This request has already been answered or cancelled."}), 400
+
+    appt.status = "Confirmed" if action == "confirm" else "Declined"
+    db.session.commit()
+    return jsonify({"id": appt.id, "status": appt.status})
 
 
 if __name__ == "__main__":
