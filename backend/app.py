@@ -6,7 +6,7 @@ from flask_cors import CORS
 
 from auth import auth_bp, login_required
 from extensions import db
-from models import Appointment, Complaint, LawyerProfile, User
+from models import Appointment, Complaint, LawyerProfile, Message, User
 
 app = Flask(__name__)
 CORS(app)
@@ -482,6 +482,76 @@ def admin_resolve_complaint(complaint_id):
     complaint.admin_note = str(data.get("note", "")).strip()[:300]
     db.session.commit()
     return jsonify({"id": complaint.id, "status": complaint.status})
+
+
+MAX_MESSAGES_PER_APPOINTMENT = 500
+
+
+def _chat_appointment(appt_id):
+    """Return the appointment only if the logged-in user is the client or the lawyer on it."""
+    appt = db.session.get(Appointment, appt_id)
+    if appt is None:
+        return None
+    if appt.client_id == g.current_user.id:
+        return appt
+    lawyer = db.session.get(LawyerProfile, appt.lawyer_id)
+    if lawyer is not None and lawyer.user_id == g.current_user.id:
+        return appt
+    return None
+
+
+@app.route("/api/appointments/<int:appt_id>/messages")
+@login_required(roles=["client", "lawyer"])
+def get_messages(appt_id):
+    appt = _chat_appointment(appt_id)
+    if appt is None:
+        return jsonify({"error": "Conversation not found."}), 404
+
+    after = request.args.get("after", default=0, type=int)
+    rows = (
+        Message.query.filter(Message.appointment_id == appt.id, Message.id > after)
+        .order_by(Message.id.asc())
+        .all()
+    )
+
+    if g.current_user.role == "client":
+        other_name = appt.lawyer.name
+    else:
+        client = db.session.get(User, appt.client_id)
+        other_name = client.full_name if client else "Client"
+
+    return jsonify({
+        "messages": [m.to_dict(g.current_user.id) for m in rows],
+        "can_send": appt.status == "Confirmed",
+        "other_name": other_name,
+        "reference": appt.reference,
+        "date": appt.date.isoformat(),
+        "slot": appt.slot,
+        "status": appt.status,
+    })
+
+
+@app.route("/api/appointments/<int:appt_id>/messages", methods=["POST"])
+@login_required(roles=["client", "lawyer"])
+def send_message(appt_id):
+    appt = _chat_appointment(appt_id)
+    if appt is None:
+        return jsonify({"error": "Conversation not found."}), 404
+    if appt.status != "Confirmed":
+        return jsonify({"error": "Messaging is open only for confirmed appointments."}), 400
+
+    body = str((request.get_json(silent=True) or {}).get("body", "")).strip()
+    if not body:
+        return jsonify({"errors": {"body": "Please type a message."}}), 400
+    if len(body) > 1000:
+        return jsonify({"errors": {"body": "Please keep messages under 1000 characters."}}), 400
+    if Message.query.filter_by(appointment_id=appt.id).count() >= MAX_MESSAGES_PER_APPOINTMENT:
+        return jsonify({"error": "This conversation has reached its message limit."}), 400
+
+    msg = Message(appointment_id=appt.id, sender_id=g.current_user.id, body=body)
+    db.session.add(msg)
+    db.session.commit()
+    return jsonify(msg.to_dict(g.current_user.id)), 201
 
 
 if __name__ == "__main__":

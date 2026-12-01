@@ -75,6 +75,14 @@ function buildCard(a) {
     card.appendChild(actions);
   }
   if (a.status === "Confirmed") {
+    const chat = el("div", "appt-actions");
+    const chatLink = el("a", "btn btn-primary btn-sm", "Message lawyer");
+    chatLink.href = `messages.html?appointment=${a.id}`;
+    chat.appendChild(chatLink);
+    card.appendChild(chat);
+  }
+
+  if (a.status === "Confirmed") {
     const box = el("div", "report-box");
     const toggle = el("button", "btn-link", "Report a problem with this lawyer");
     toggle.type = "button";

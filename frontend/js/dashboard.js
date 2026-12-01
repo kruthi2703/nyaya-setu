@@ -228,6 +228,14 @@ function buildRequestCard(a) {
     card.appendChild(contact);
   }
 
+  if (a.status === "Confirmed") {
+    const chat = el("div", "appt-actions");
+    const chatLink = el("a", "btn btn-primary btn-sm", "Message client");
+    chatLink.href = `messages.html?appointment=${a.id}`;
+    chat.appendChild(chatLink);
+    card.appendChild(chat);
+  }
+
   if (a.status === "Pending") {
     const actions = el("div", "appt-actions");
     const accept = el("button", "btn btn-primary", "Accept");

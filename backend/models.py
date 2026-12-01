@@ -93,3 +93,22 @@ class Complaint(db.Model):
     status = db.Column(db.String(10), nullable=False, default="Open")  # Open, Resolved, Dismissed
     admin_note = db.Column(db.String(300), nullable=False, default="")
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class Message(db.Model):
+    __tablename__ = "messages"
+
+    id = db.Column(db.Integer, primary_key=True)
+    appointment_id = db.Column(db.Integer, db.ForeignKey("appointments.id"), nullable=False, index=True)
+    sender_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def to_dict(self, viewer_id):
+        stamp = self.created_at.replace(tzinfo=None).isoformat() + "Z"  # stored in UTC
+        return {
+            "id": self.id,
+            "mine": self.sender_id == viewer_id,
+            "body": self.body,
+            "created_at": stamp,
+        }
