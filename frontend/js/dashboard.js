@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:5001/api";
+const API = API_ORIGIN + "/api";
 const SPECS = [
   "Criminal", "Family and Divorce", "Property and Land", "Civil",
   "Corporate and Business", "Labour and Employment", "Consumer Protection", "Cybercrime and IT",

@@ -3,20 +3,29 @@ from datetime import date
 
 from flask import Flask, g, jsonify, request
 from flask_cors import CORS
+from werkzeug.security import generate_password_hash
 
 from auth import auth_bp, login_required
 from extensions import db
 from models import Appointment, Complaint, LawyerProfile, Message, User
 
 app = Flask(__name__)
-CORS(app)
+# On the live site, only your own frontend may call the API (set FRONTEND_ORIGIN, no trailing slash).
+FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "").rstrip("/")
+CORS(app, origins=[FRONTEND_ORIGIN] if FRONTEND_ORIGIN else "*")
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 # Set SECRET_KEY as an environment variable when you deploy. This default is for local development only.
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me-before-deploying")
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-    "DATABASE_URL", "sqlite:///" + os.path.join(BASE_DIR, "nyayasetu.db")
-)
+IS_LIVE = bool(os.environ.get("DATABASE_URL"))  # the live site always sets DATABASE_URL
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if IS_LIVE and not SECRET_KEY:
+    raise RuntimeError("Set the SECRET_KEY environment variable before running the live site.")
+app.config["SECRET_KEY"] = SECRET_KEY or "dev-only-change-me-before-deploying"
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+if DATABASE_URL.startswith("postgres://"):  # older style that SQLAlchemy does not accept
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL or "sqlite:///" + os.path.join(BASE_DIR, "nyayasetu.db")
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
@@ -57,9 +66,28 @@ def seed_lawyers():
     db.session.commit()
 
 
+def bootstrap_admin():
+    """Create the first admin from ADMIN_EMAIL and ADMIN_PASSWORD, if set and no such user exists."""
+    email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    password = os.environ.get("ADMIN_PASSWORD", "")
+    if not email or len(password) < 8:
+        return
+    if User.query.filter_by(email=email).first():
+        return
+    db.session.add(User(
+        full_name=os.environ.get("ADMIN_NAME", "Administrator"),
+        email=email,
+        phone="9000000000",
+        password_hash=generate_password_hash(password),
+        role="admin",
+    ))
+    db.session.commit()
+
+
 with app.app_context():
     db.create_all()
     seed_lawyers()
+    bootstrap_admin()
 
 
 @app.route("/")

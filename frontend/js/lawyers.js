@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:5001/api/lawyers";
+const API_URL = API_ORIGIN + "/api/lawyers";
 
 const form = document.getElementById("filter-form");
 const resultsEl = document.getElementById("results");

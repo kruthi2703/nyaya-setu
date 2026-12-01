@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:5001/api";
+const API = API_ORIGIN + "/api";
 const root = document.getElementById("chat-root");
 const token = Auth.getToken();
 const user = Auth.getUser();

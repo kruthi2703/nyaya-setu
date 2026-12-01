@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:5001/api/admin";
+const API = API_ORIGIN + "/api/admin";
 const root = document.getElementById("admin-root");
 const token = Auth.getToken();
 const user = Auth.getUser();
