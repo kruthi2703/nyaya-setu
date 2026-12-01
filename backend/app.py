@@ -4,6 +4,24 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
+import os
+from extensions import db
+from auth import auth_bp
+
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+# Set SECRET_KEY as an environment variable when you deploy. This default is for local development only.
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me-before-deploying")
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
+    "DATABASE_URL", "sqlite:///" + os.path.join(BASE_DIR, "nyayasetu.db")
+)
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db.init_app(app)
+app.register_blueprint(auth_bp)
+
+with app.app_context():
+    db.create_all()
+
 # Sample data for now. In a later step this moves into MySQL.
 LAWYERS = [
     {"id": 1, "name": "Adv. Meera Rao", "specialization": "Family and Divorce", "city": "Mysuru", "experience": 12, "fee": 800, "languages": ["Kannada", "English"], "verified": True, "available": True},

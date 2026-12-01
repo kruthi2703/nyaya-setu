@@ -223,3 +223,21 @@ a.card:hover { border-color: var(--navy); transform: translateY(-2px); transitio
   .booking { position: static; }
   .stat-row { grid-template-columns: 1fr; }
 }
+
+/* ===== Register / Login ===== */
+.auth-wrap { display: grid; place-items: center; padding: 48px 0 72px; }
+.auth-card {
+  width: min(480px, 100%); background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow);
+}
+.auth-card h1 { font-size: 1.6rem; margin-bottom: 4px; }
+.auth-card .sub { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+.auth-card .field { margin-bottom: 14px; }
+.auth-card .btn { width: 100%; text-align: center; }
+.auth-card .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+.auth-card .switch { margin-top: 16px; text-align: center; font-size: 0.92rem; }
+.role-toggle { border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px 12px; margin-bottom: 16px; }
+.role-toggle legend { font-size: 0.82rem; font-weight: 600; color: var(--navy); padding: 0 6px; }
+.role-toggle label { display: block; padding: 4px 0; cursor: pointer; font-size: 0.95rem; }
+.hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+.nav-user { font-size: 0.92rem; color: var(--navy); font-weight: 600; }
