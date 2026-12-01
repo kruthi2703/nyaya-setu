@@ -74,6 +74,62 @@ function buildCard(a) {
     actions.appendChild(cancel);
     card.appendChild(actions);
   }
+  if (a.status === "Confirmed") {
+    const box = el("div", "report-box");
+    const toggle = el("button", "btn-link", "Report a problem with this lawyer");
+    toggle.type = "button";
+    box.appendChild(toggle);
+
+    const form = el("form");
+    form.hidden = true;
+    form.noValidate = true;
+    const message = el("div", "form-error");
+    message.hidden = true;
+    const wrap = el("div", "field");
+    const text = el("textarea");
+    text.placeholder = "Describe what went wrong (at least 20 characters)";
+    text.maxLength = 1000;
+    text.setAttribute("aria-label", "Describe the problem");
+    wrap.appendChild(text);
+    const send = el("button", "btn btn-primary btn-sm", "Submit report");
+    send.type = "submit";
+    const close = el("button", "btn btn-outline btn-sm", "Cancel");
+    close.type = "button";
+    form.appendChild(message);
+    form.appendChild(wrap);
+    form.appendChild(send);
+    form.appendChild(close);
+    box.appendChild(form);
+
+    toggle.addEventListener("click", () => { form.hidden = !form.hidden; });
+    close.addEventListener("click", () => { form.hidden = true; });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.hidden = true;
+      send.disabled = true;
+      try {
+        const res = await fetch(`${API}/complaints`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ appointment_id: a.id, details: text.value }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          box.replaceChildren(el("p", "note", "Report submitted. Our admin team will review it."));
+          return;
+        }
+        message.textContent = (data.errors && data.errors.details) || data.error || "Could not submit the report.";
+      } catch (err) {
+        message.textContent = "Could not reach the server.";
+      }
+      message.hidden = false;
+      send.disabled = false;
+    });
+
+    card.appendChild(box);
+  }
+
   return card;
 }
 

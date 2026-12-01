@@ -6,7 +6,7 @@ from flask_cors import CORS
 
 from auth import auth_bp, login_required
 from extensions import db
-from models import Appointment, LawyerProfile, User
+from models import Appointment, Complaint, LawyerProfile, User
 
 app = Flask(__name__)
 CORS(app)
@@ -347,6 +347,141 @@ def respond_to_appointment(appt_id):
     appt.status = "Confirmed" if action == "confirm" else "Declined"
     db.session.commit()
     return jsonify({"id": appt.id, "status": appt.status})
+
+
+@app.route("/api/complaints", methods=["POST"])
+@login_required(roles=["client"])
+def file_complaint():
+    data = request.get_json(silent=True) or {}
+
+    appt_id = data.get("appointment_id")
+    appt = db.session.get(Appointment, appt_id) if isinstance(appt_id, int) else None
+    if appt is None or appt.client_id != g.current_user.id:
+        return jsonify({"error": "Appointment not found."}), 404
+    if appt.status != "Confirmed":
+        return jsonify({"error": "You can report a lawyer only after they have accepted your appointment."}), 400
+
+    details = str(data.get("details", "")).strip()
+    if len(details) < 20:
+        return jsonify({"errors": {"details": "Please describe the problem in at least 20 characters."}}), 400
+    if len(details) > 1000:
+        return jsonify({"errors": {"details": "Please keep it under 1000 characters."}}), 400
+
+    if Complaint.query.filter_by(appointment_id=appt.id).first():
+        return jsonify({"error": "You have already reported this appointment."}), 409
+
+    db.session.add(Complaint(
+        appointment_id=appt.id,
+        client_id=g.current_user.id,
+        lawyer_id=appt.lawyer_id,
+        details=details,
+    ))
+    db.session.commit()
+    return jsonify({"ok": True}), 201
+
+
+@app.route("/api/admin/stats")
+@login_required(roles=["admin"])
+def admin_stats():
+    users = {role: User.query.filter_by(role=role).count() for role in ("client", "lawyer", "admin")}
+    total = LawyerProfile.query.count()
+    verified = LawyerProfile.query.filter_by(verified=True).count()
+    appts = {s: Appointment.query.filter_by(status=s).count() for s in ("Pending", "Confirmed", "Declined", "Cancelled")}
+    return jsonify({
+        "users": users,
+        "lawyers": {"total": total, "verified": verified, "pending": total - verified},
+        "appointments": {**appts, "total": sum(appts.values())},
+        "open_complaints": Complaint.query.filter_by(status="Open").count(),
+    })
+
+
+@app.route("/api/admin/lawyers")
+@login_required(roles=["admin"])
+def admin_lawyers():
+    rows = LawyerProfile.query.order_by(LawyerProfile.verified.asc(), LawyerProfile.id.asc()).all()
+    user_ids = {r.user_id for r in rows if r.user_id}
+    emails = {u.id: u.email for u in User.query.filter(User.id.in_(user_ids)).all()} if user_ids else {}
+    out = []
+    for r in rows:
+        item = r.to_dict()
+        item["account_email"] = emails.get(r.user_id) if r.user_id else None
+        out.append(item)
+    return jsonify(out)
+
+
+@app.route("/api/admin/lawyers/<int:lawyer_id>/verify", methods=["POST"])
+@login_required(roles=["admin"])
+def admin_verify_lawyer(lawyer_id):
+    lawyer = db.session.get(LawyerProfile, lawyer_id)
+    if lawyer is None:
+        return jsonify({"error": "Lawyer not found."}), 404
+    flag = (request.get_json(silent=True) or {}).get("verified")
+    if not isinstance(flag, bool):
+        return jsonify({"error": "Invalid request."}), 400
+    lawyer.verified = flag
+    db.session.commit()
+    return jsonify(lawyer.to_dict())
+
+
+@app.route("/api/admin/users")
+@login_required(roles=["admin"])
+def admin_users():
+    rows = User.query.order_by(User.id.desc()).all()
+    return jsonify([
+        {
+            "id": u.id,
+            "full_name": u.full_name,
+            "email": u.email,
+            "role": u.role,
+            "created_at": u.created_at.isoformat() if u.created_at else None,
+        }
+        for u in rows
+    ])
+
+
+@app.route("/api/admin/complaints")
+@login_required(roles=["admin"])
+def admin_complaints():
+    rows = Complaint.query.order_by(Complaint.id.desc()).all()
+    rows.sort(key=lambda c: 0 if c.status == "Open" else 1)
+
+    clients = {u.id: u.full_name for u in User.query.filter(User.id.in_({c.client_id for c in rows})).all()} if rows else {}
+    lawyers = {l.id: l.name for l in LawyerProfile.query.filter(LawyerProfile.id.in_({c.lawyer_id for c in rows})).all()} if rows else {}
+    appts = {a.id: a.reference for a in Appointment.query.filter(Appointment.id.in_({c.appointment_id for c in rows})).all()} if rows else {}
+
+    return jsonify([
+        {
+            "id": c.id,
+            "status": c.status,
+            "details": c.details,
+            "admin_note": c.admin_note,
+            "client_name": clients.get(c.client_id, "Client"),
+            "lawyer_name": lawyers.get(c.lawyer_id, "Lawyer"),
+            "reference": appts.get(c.appointment_id, ""),
+            "created_at": c.created_at.isoformat() if c.created_at else None,
+        }
+        for c in rows
+    ])
+
+
+@app.route("/api/admin/complaints/<int:complaint_id>/resolve", methods=["POST"])
+@login_required(roles=["admin"])
+def admin_resolve_complaint(complaint_id):
+    complaint = db.session.get(Complaint, complaint_id)
+    if complaint is None:
+        return jsonify({"error": "Complaint not found."}), 404
+    if complaint.status != "Open":
+        return jsonify({"error": "This complaint has already been closed."}), 400
+
+    data = request.get_json(silent=True) or {}
+    action = data.get("action")
+    if action not in ("resolve", "dismiss"):
+        return jsonify({"error": "Invalid action."}), 400
+
+    complaint.status = "Resolved" if action == "resolve" else "Dismissed"
+    complaint.admin_note = str(data.get("note", "")).strip()[:300]
+    db.session.commit()
+    return jsonify({"id": complaint.id, "status": complaint.status})
 
 
 if __name__ == "__main__":

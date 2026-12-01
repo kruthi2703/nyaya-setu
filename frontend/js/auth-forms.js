@@ -49,7 +49,7 @@
 
       if (res.ok) {
         Auth.save(data.token, data.user);
-        window.location.href = data.user.role === "client" ? "lawyers.html" : "dashboard.html";
+        window.location.href = data.user.role === "client" ? "lawyers.html" : (data.user.role === "admin" ? "admin.html" : "dashboard.html");
         return;
       }
 

@@ -48,6 +48,13 @@ const Auth = (() => {
       nav.appendChild(dash);
     }
 
+    if (user.role === "admin") {
+      const adminLink = document.createElement("a");
+      adminLink.href = "admin.html";
+      adminLink.textContent = "Admin Panel";
+      nav.appendChild(adminLink);
+    }
+
     const hello = document.createElement("span");
     hello.className = "nav-user";
     hello.textContent = `Hello, ${user.full_name.split(" ")[0]}`;

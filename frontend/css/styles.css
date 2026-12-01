@@ -269,3 +269,24 @@ a.card:hover { border-color: var(--navy); transform: translateY(-2px); transitio
 @media (max-width: 900px) {
   .dash-grid { grid-template-columns: 1fr; }
 }
+
+/* ===== Admin panel + reporting ===== */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+.tab {
+  background: none; border: none; padding: 10px 18px; font: inherit; font-weight: 600;
+  color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.tab:hover { color: var(--navy); }
+.tab[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--saffron); }
+.big-num { font-family: "Noto Serif", Georgia, serif; font-size: 2.2rem; color: var(--navy); font-weight: 700; line-height: 1.1; }
+.table-wrap { overflow-x: auto; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.table-wrap th, .table-wrap td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table-wrap th { background: var(--bg); color: var(--navy); font-size: 0.82rem; white-space: nowrap; }
+.table-wrap tr:last-child td { border-bottom: none; }
+.btn-sm { padding: 6px 14px; font-size: 0.85rem; }
+.btn-link { background: none; border: none; color: var(--navy); text-decoration: underline; padding: 0; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.report-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.report-box .field { margin: 10px 0 8px; }
+.report-box .btn { margin-right: 8px; }
+.admin-note { background: var(--bg); border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-size: 0.88rem; }
